@@ -1,0 +1,6 @@
+@AiotDashboard.Api_HostAddress = http://localhost:5048
+
+GET {{AiotDashboard.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
