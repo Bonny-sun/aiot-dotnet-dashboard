@@ -104,4 +104,13 @@ app.UseRateLimiter();
 app.UseAuthorization();
 app.MapControllers();
 
+// ---------------------------------------------------------------------
+// Serve the built Vue app from wwwroot (see Dockerfile) and fall back to
+// index.html for any route that isn't an API route, so Vue Router's
+// history-mode client-side routing works on a hard refresh / deep link.
+// ---------------------------------------------------------------------
+app.UseDefaultFiles();
+app.UseStaticFiles();
+app.MapFallbackToFile("index.html");
+
 app.Run();

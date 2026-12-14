@@ -59,7 +59,14 @@ npm install
 npm run dev
 ```
 
-## 部署（規劃）
+## 部署
 
-- 後端：`npm run build` 把 Vue 編譯成靜態檔放進後端的 `wwwroot`，整個專案用 Docker 部署成一個 Render Web Service，資料庫連線字串設成 Render 環境變數（不進 repo，跟 esp32_1 既有做法一致）
-- 細節尚未實作：Dockerfile、CI 等之後再補
+`Dockerfile`（repo 根目錄）用多階段 build：先編譯 Vue 前端成靜態檔，再把它複製進 ASP.NET Core 後端的 `wwwroot`，最後產出單一可部署的 image（後端同時提供 API 和前端靜態檔，`Program.cs` 用 `MapFallbackToFile` 讓 Vue Router 的前端路由也能正常運作）。
+
+部署到 Render（Web Service，Runtime 選 Docker）：
+
+- Repository：`Bonny-sun/aiot-dotnet-dashboard`，Dockerfile Path：`Dockerfile`
+- 環境變數（在 Render 的 Dashboard 設定，絕不進 repo）：
+  - `ConnectionStrings__Default`：連到 Supabase 的 Postgres 連線字串，用 `powerbi_reader` 這個唯讀角色（見 `esp32_1/sql/14_powerbi_reporting_role.sql`）
+  - `ALLOWED_ORIGINS`：允許的前端來源（同一個 container 服務前後端時通常不需要額外設定，CORS 主要是給本機開發用的）
+  - `ASPNETCORE_ENVIRONMENT`：`Production`
